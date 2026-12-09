@@ -556,6 +556,31 @@ export!(MakeParser);
 #[cfg(test)]
 mod tests {
     use super::*;
+
+    fn compliance_process(source: &str) -> String {
+        MakeParser::process(source.to_string(), "make".to_string(), String::new())
+    }
+
+    fn compliance_detect(filename: &str, content: &str) -> String {
+        MakeParser::detect_language(filename.to_string(), content.to_string())
+    }
+
+    intentumdiff_plugin_sdk::plugin_compliance_tests! {
+        process: compliance_process,
+        detect_fn: compliance_detect,
+        detect_cases: [
+            ("Makefile", "", "make"),
+            ("notes.unrecognised-extension", "", ""),
+        ],
+        grammar_id: "make",
+        language_ids: ["make"],
+        samples: [
+            &MakeParser::example("make".to_string()).old,
+            &MakeParser::example("make".to_string()).new,
+        ],
+        exported_grammar_id: MakeParser::grammar_id,
+        exported_language_ids: MakeParser::language_ids,
+    }
     use intentumdiff_plugin_sdk::tree::SemanticNode;
 
     fn labels_by_type(node: &SemanticNode, node_type: &str, out: &mut Vec<String>) {
